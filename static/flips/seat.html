@@ -110,7 +110,7 @@ function frontHTML() {
   return `${wall}<g id="machine">${machine}</g><g id="belt"></g><g id="cards"></g>`;
 }
 function backHTML() {
-  const name = WIN.name.toUpperCase().replace(/.$/, '') + '!';
+  const name = WIN.name.toUpperCase().replace(/\.$/, '') + '!';
   const tag = `${CHM.name.toUpperCase()} DISTRICT ${N} IS ${colName(WINP)}!`;
   const line = (str, y, size, fill, sw) =>
     `<text x="540" y="${y}" text-anchor="middle" font-size="${f1(size)}" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke">${esc(str)}</text>`;

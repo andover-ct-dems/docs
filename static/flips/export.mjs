@@ -9,6 +9,7 @@ import { mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
+import os from 'node:os';
 
 const { chromium } = pw;
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ async function open(url) {
 async function video(url, name) {
   const page = await open(url);
   const duration = await page.evaluate(() => window.DURATION);
-  const dir = path.join(here, 'frames-' + name);
+  const dir = path.join(os.tmpdir(), 'flips-frames-' + name);   // outside the site folder, away from file watchers
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   const n = Math.ceil(duration * FPS);
   for (let f = 0; f <= n; f++) {
@@ -47,7 +48,7 @@ async function video(url, name) {
   const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%04d.png'),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-movflags', '+faststart', path.join(here, 'out', name + '.mp4')],
     { stdio: 'inherit' });
-  rmSync(dir, { recursive: true, force: true });
+  try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { console.log('could not remove', dir); }
   console.log(`${name}.mp4  ${duration.toFixed(1)}s  ffmpeg exit ${r.status}`);
 }
 

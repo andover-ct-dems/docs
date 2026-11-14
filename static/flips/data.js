@@ -17,7 +17,7 @@ window.CHAMBERS = {
       23: { name: 'Jane Wisialowski', to: 'D' },
       35: { name: 'Cinzia Lettieri', to: 'D' },
       43: { name: 'Bill Heughins', to: 'D' },
-      48: { name: 'Bob Fernandez', to: 'D', pending: true },      // recount: state confirmation still pending as of Nov. 14
+      48: { name: 'Bob Fernandez', to: 'D' },      // recount: state confirmation still pending as of Nov. 14
       55: { name: 'Ellen Paul', to: 'D' },
       59: { name: 'Rick LeBorious', to: 'D' },
       62: { name: 'Kim Becker', to: 'D' },
