@@ -7,8 +7,8 @@
 // same words to the same widths but have different natural line heights; with
 // exact spacing the page breaks do not depend on which one is installed.
 //
-// Every page carries a footer: version (left), committee credit (center),
-// page number (right). Pages after the first carry a running header: paper
+// Every page carries a footer: version (left), committee and the document's
+// web address (center), page number (right). Pages after the first carry a running header: paper
 // title (left), document type (right).
 const fs = require("fs");
 const path = require("path");
@@ -59,8 +59,12 @@ function runs(tokens, cfg, registry, base = {}) {
 
 const furniture = (children) => new TextRun({ children, font: SANS, size: 17, color: GRAY });
 
-const footer = (cfg, edition) =>
-  new Footer({
+// The center of the footer names the committee and gives the document's main
+// address, which always shows the current version. Every version carries the
+// same address, so a printed copy of an old version still leads to the latest.
+const footer = (cfg, edition, doc) => {
+  const address = `${cfg.host}${cfg.basePath}/${doc.key}/`;
+  return new Footer({
     children: [
       new Paragraph({
         style: "Furniture",
@@ -71,13 +75,18 @@ const footer = (cfg, edition) =>
         border: { top: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 6 } },
         children: [
           furniture([`Version ${edition.version}`]),
-          furniture([new Tab(), cfg.credit]),
+          furniture([new Tab(), `${cfg.shortCredit} - `]),
+          new ExternalHyperlink({
+            link: `${cfg.origin}${cfg.basePath}/${doc.key}/`,
+            children: [furniture([address])],
+          }),
           furniture([new Tab()]),
           furniture([PageNumber.CURRENT]),
         ],
       }),
     ],
   });
+};
 
 const runningHeader = (left, right) =>
   new Header({
@@ -199,7 +208,7 @@ function buildDoc(doc, cfg, edition, registry) {
           default: runningHeader(cfg.paperTitle, doc.runningHead),
           first: new Header({ children: [new Paragraph({ spacing: { after: 0 }, children: [] })] }),
         },
-        footers: { default: footer(cfg, edition), first: footer(cfg, edition) },
+        footers: { default: footer(cfg, edition, doc), first: footer(cfg, edition, doc) },
         children,
       },
     ],

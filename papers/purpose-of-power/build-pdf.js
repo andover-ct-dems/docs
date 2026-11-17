@@ -17,8 +17,16 @@ const CANDIDATES = [
   "C:\\Program Files\\LibreOffice\\program\\soffice.exe",
 ].filter(Boolean);
 
+// A full path is checked by looking for the file. On Windows, running
+// "soffice --version" prints the version and then waits for Enter, which
+// stalls the build. A bare name has to be run to see if it is on the PATH;
+// the timeout keeps that from waiting forever too.
 const findSoffice = () =>
-  CANDIDATES.find((bin) => spawnSync(bin, ["--version"], { stdio: "ignore" }).status === 0);
+  CANDIDATES.find((bin) =>
+    path.isAbsolute(bin)
+      ? fs.existsSync(bin)
+      : spawnSync(bin, ["--version"], { stdio: "ignore", timeout: 15000 }).status === 0
+  );
 
 // The Word files ask for Cambria and Calibri. Linux has neither, and uses the
 // metric-compatible Caladea and Carlito if they are installed. Anything else
