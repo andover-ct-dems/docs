@@ -1,6 +1,6 @@
 // Markdown sources to Word documents, one set per version:
-// <out>/v<N.N>/essay.docx, resolution.docx, notes.docx. US Letter, one-inch
-// margins.
+// <out>/v<N.N>/essay.docx, resolution.docx, notes.docx. US Letter, with
+// one-inch margins unless the document sets "marginIn" in build.config.json.
 //
 // Line spacing is exact (a fixed height per line), not a multiple of the
 // font's own line height. Cambria and its stand-in on Linux, Caladea, set the
@@ -27,7 +27,9 @@ const BLUE = "1F3864";
 const GRAY = "595959";
 const RULE = "8EA9DB";
 const LINK = "1155CC";
-const TEXT_WIDTH = 12240 - 2 * 1440; // US Letter minus one-inch margins, in DXA
+const PAGE_WIDTH = 12240; // US Letter, in DXA (1440 to the inch)
+const marginOf = (doc) => Math.round((doc.marginIn ?? 1) * 1440);
+const textWidthOf = (doc) => PAGE_WIDTH - 2 * marginOf(doc);
 const LEADING = 1.25; // line height as a multiple of the type size
 
 // Exact line spacing for type of the given size in points.
@@ -69,8 +71,8 @@ const footer = (cfg, edition, doc) => {
       new Paragraph({
         style: "Furniture",
         tabStops: [
-          { type: TabStopType.CENTER, position: TEXT_WIDTH / 2 },
-          { type: TabStopType.RIGHT, position: TEXT_WIDTH },
+          { type: TabStopType.CENTER, position: textWidthOf(doc) / 2 },
+          { type: TabStopType.RIGHT, position: textWidthOf(doc) },
         ],
         border: { top: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 6 } },
         children: [
@@ -88,12 +90,12 @@ const footer = (cfg, edition, doc) => {
   });
 };
 
-const runningHeader = (left, right) =>
+const runningHeader = (left, right, textWidth) =>
   new Header({
     children: [
       new Paragraph({
         style: "Furniture",
-        tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH }],
+        tabStops: [{ type: TabStopType.RIGHT, position: textWidth }],
         border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 6 } },
         children: [furniture([smart(left)]), furniture([new Tab(), right])],
       }),
@@ -106,6 +108,7 @@ function buildDoc(doc, cfg, edition, registry) {
   const titlePt = doc.centerTitle ? 17 : 22;
   const after = Math.round(doc.bodyPt * 12.5);
   const align = doc.centerTitle ? AlignmentType.CENTER : AlignmentType.LEFT;
+  const margin = marginOf(doc);
 
   const children = blocks.map((b) => {
     switch (b.type) {
@@ -139,7 +142,7 @@ function buildDoc(doc, cfg, edition, registry) {
 
   const document = new Document({
     creator: cfg.credit,
-    title: cfg.paperTitle,
+    title: edition.landing.paperTitle,
     description: `Version ${edition.version}`,
     styles: {
       default: {
@@ -200,12 +203,12 @@ function buildDoc(doc, cfg, edition, registry) {
         properties: {
           titlePage: true, // first page: footer only, no running header
           page: {
-            size: { width: 12240, height: 15840 },
-            margin: { top: 1440, right: 1440, bottom: 1440, left: 1440, header: 600, footer: 600 },
+            size: { width: PAGE_WIDTH, height: 15840 },
+            margin: { top: margin, right: margin, bottom: margin, left: margin, header: 600, footer: 600 },
           },
         },
         headers: {
-          default: runningHeader(cfg.paperTitle, doc.runningHead),
+          default: runningHeader(edition.landing.paperTitle, doc.runningHead, textWidthOf(doc)),
           first: new Header({ children: [new Paragraph({ spacing: { after: 0 }, children: [] })] }),
         },
         footers: { default: footer(cfg, edition, doc), first: footer(cfg, edition, doc) },

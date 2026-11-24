@@ -6,6 +6,12 @@
 // A version newer than "current" is a draft: it is built, so it can be
 // reviewed at its address, but nothing links to it and it asks search engines
 // not to index it.
+//
+// The paper's title belongs to the version: "paperTitle" in each
+// landing.json. cfg.paperTitle is the current version's, for anything that
+// speaks for the paper as a whole. In build.config.json, "{paperTitle}" in a
+// document's pageTitle or description stands for the title of the version
+// being built.
 const fs = require("fs");
 const path = require("path");
 
@@ -52,11 +58,14 @@ function loadConfig() {
   if (problems.length) throw new Error(problems.join("\n"));
   for (const v of versions) {
     v.landing = JSON.parse(fs.readFileSync(path.join(v.srcDir, "landing.json"), "utf8"));
+    if (!v.landing.paperTitle) problems.push(`versions/${v.version}/landing.json has no "paperTitle"`);
   }
+  if (problems.length) throw new Error(problems.join("\n"));
 
   const current = versions.find((v) => v.status === "current");
   return {
     ...cfg,
+    paperTitle: current.landing.paperTitle,
     root: ROOT,
     host: cfg.origin.replace(/^https?:\/\//, ""),
     outDir,
@@ -67,6 +76,9 @@ function loadConfig() {
   };
 }
 
+// Fills "{paperTitle}" in a configured string with this edition's title.
+const withTitle = (s, edition) => s && s.replace(/\{paperTitle\}/g, edition.landing.paperTitle);
+
 const srcPath = (edition, doc) => path.join(edition.srcDir, `${doc.key}.md`);
 
-module.exports = { loadConfig, srcPath, compareVersions, ROOT };
+module.exports = { loadConfig, srcPath, withTitle, compareVersions, ROOT };

@@ -9,7 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const { parse, tokenize, slug } = require("./lib/markdown");
-const { srcPath } = require("./lib/config");
+const { srcPath, withTitle } = require("./lib/config");
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;");
@@ -71,7 +71,8 @@ function versionNote(cfg, edition) {
 
 // Crumbs after the site's own: the paper, then the version if this is not
 // the main address, then the page. `last` is the current page's label, or
-// null when the edition's landing page is itself the current page.
+// null when the edition's landing page is itself the current page. The paper
+// crumb links to the main address, so it carries the current title.
 function trailFor(cfg, edition, last) {
   if (edition.isRoot) {
     return last ? [{ label: cfg.paperTitle, href: `${cfg.basePath}/` }, { label: last }] : [{ label: cfg.paperTitle }];
@@ -136,12 +137,12 @@ ${deck ? `<p class="doc-deck">${inline(deck.tokens, cfg, registry).replace(/^<em
 <div class="prose">
 ${body(blocks, cfg, registry)}
 </div>
-<p class="doc-nav"><a href="${base}/">← ${esc(cfg.paperTitle)}</a>${SEP}${others}</p>`;
+<p class="doc-nav"><a href="${base}/">← ${esc(edition.landing.paperTitle)}</a>${SEP}${others}</p>`;
   return page(cfg, css, {
     base,
     rel: `${doc.key}/`,
-    title: doc.pageTitle || title,
-    description: doc.description,
+    title: withTitle(doc.pageTitle, edition) || title,
+    description: withTitle(doc.description, edition),
     crumbs: trailFor(cfg, edition, doc.label),
     main,
     noindex: edition.status === "draft",
@@ -164,7 +165,7 @@ function landingPage(cfg, edition, css, registry) {
     )
     .join("\n");
   const main = `${versionNote(cfg, edition)}<p class="section-label">${esc(L.sectionLabel)}</p>
-<h1 class="report-title">${esc(cfg.paperTitle)}</h1>
+<h1 class="report-title">${esc(L.paperTitle)}</h1>
 <p class="report-subtitle">${md(L.subtitle)}</p>
 <p class="doc-meta">${esc(L.metaOrg)}${SEP}Version ${esc(edition.version)}${SEP}${esc(L.dateLabel)}${allVersions}</p>
 <hr class="report-header-rule">
@@ -184,7 +185,7 @@ ${cards}
   return page(cfg, css, {
     base,
     rel: "",
-    title: cfg.paperTitle,
+    title: L.paperTitle,
     description: L.description,
     crumbs: trailFor(cfg, edition, null),
     main,

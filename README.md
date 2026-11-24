@@ -40,7 +40,8 @@ to preview everything except the PDFs.
 
 `papers/purpose-of-power/versions/` holds one folder per version, each with
 `essay.md`, `resolution.md`, `notes.md` and `landing.json` (the landing page's
-copy, the version's date, and a one-line summary for the versions page).
+copy, the paper's title as of that version, the version's date, and a one-line
+summary for the versions page).
 `current` in `papers/purpose-of-power/build.config.json` names the version
 shown at `/purpose-of-power/`.
 
@@ -99,7 +100,7 @@ A **list** is a collection of other docs, by id:
 
 ```yaml
 id: 301
-title: "Sources for \"The Purpose of the Power\""
+title: "Sources for \"The Purpose and Appropriate Use of the Power\""
 description: >-
   The sources behind the position paper.
 groups:
