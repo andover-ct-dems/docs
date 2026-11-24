@@ -1,5 +1,5 @@
-Notes on "The Purpose and Appropriate Use of the Power"
-=======================================================
+Notes on "The Purpose and Use of Power"
+=======================================
 
 The essay and the resolution make an argument and leave their sources out. This page supplies them. The References section gives the basis for each factual claim, in the order the essay makes them, along with the caveats the essay compresses. The Further Reading section points to the wider debate, including the arguments the essay answers. All figures are as of mid-November 2026. Every source cited here has a short, stable page on this site, and the full set is collected at [docs.andoverctdems.com/links/301](/links/301/).
 

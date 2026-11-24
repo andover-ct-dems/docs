@@ -100,7 +100,7 @@ A **list** is a collection of other docs, by id:
 
 ```yaml
 id: 301
-title: "Sources for \"The Purpose and Appropriate Use of the Power\""
+title: "Sources for \"The Purpose and Use of Power\""
 description: >-
   The sources behind the position paper.
 groups:

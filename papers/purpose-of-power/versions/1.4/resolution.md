@@ -1,7 +1,7 @@
 A Resolution on the Disciplined Use of the Congressional Majority
 =================================================================
 
-*This resolution states the position of the essay "The Purpose and Appropriate Use of the Power" in a form other committees can amend line by line. Substitute your committee's name in the first Resolved clause.*
+*This resolution states the position of the essay "The Purpose and Use of Power" in a form other committees can amend line by line. Substitute your committee's name in the first Resolved clause.*
 
 **Whereas** on November 3, 2026, voters gave Democrats control of both the House and the Senate, while the President retains the veto and neither chamber holds the two-thirds needed to override it; and
 

@@ -1,5 +1,5 @@
-The Purpose and Appropriate Use of the Power
-============================================
+The Purpose and Use of Power
+============================
 
 *This is a position paper from the Andover Democratic Town Committee, and we invite our fellow committees to amend it and adopt it.*
 
